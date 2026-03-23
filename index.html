@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>打飞机</title>
+	<style type="text/css">
+	#game{
+		width:516px;
+		height:500px;
+		background:url('./images/bg1.jpg') no-repeat 0px -1040px;
+	}
+	#me{
+		position:absolute;
+		top:424px;
+		left:203px;
+	}
+	</style>
+</head>
+<body>
+	<div id="game">
+	<!--玩家飞机-->
+	<img id = 'me' src="./images/me.png" alt="">
+	<!--载入子弹-->
+	<img src="./images/pd.png" id='pd1' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd2' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd3' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd4' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd5' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd6' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd7' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd8' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd9' style='display:none;position:absolute' alt="">
+	<img src="./images/pd.png" id='pd10' style='display:none;position:absolute' alt="">
+	<img src="./images/e0.png" alt="" style="display:none;position:absolute" id="dj1">
+	<img src="./images/e1.png" alt="" style="display:none;position:absolute" id="dj2">
+	<img src="./images/e2.png" alt="" style="display:none;position:absolute" id="dj3">
+	<img src="./images/e0.png" alt="" style="display:none;position:absolute" id="dj4">
+	<img src="./images/e1.png" alt="" style="display:none;position:absolute" id="dj5">
+	<img src="./images/e2.png" alt="" style="display:none;position:absolute" id="dj6">
+	<img src="./images/boom.gif" alt="" style="display:none;position:absolute;width:100px;" id="boom">
+	</div>
+	<script type="text/javascript">
+	//获取游戏场景
+	//定时器
+	var m=-1040;
+	var game = document.getElementById('game');
+	setInterval(function(){
+		m++;
+		if(m>-270) m=-1040;
+		game.style.backgroundPosition='0px '+m+'px';
+	},20);//20毫秒
+
+	//玩家的飞机移动
+	var me = document.getElementById('me');
+	//绑定键盘事件
+	window.onkeydown=function(ent){
+		switch(ent.keyCode){
+			case 37://左
+				if(me.offsetLeft>10) me.style.left=me.offsetLeft-20+'px';//当前的x距离-10+px
+			break;
+			case 39://右
+				if(me.offsetLeft<410) me.style.left=me.offsetLeft+20+'px';
+			break;
+			case 38://上
+				if(me.offsetTop>10) me.style.top=me.offsetTop-20+'px';
+			break;
+			case 40://下
+				if(me.offsetTop<424) me.style.top=me.offsetTop+20+'px';
+			break;
+			default:
+				//发射炮弹
+				var x = me.offsetLeft+53;//玩家飞机发射炮弹的横向坐标
+				var y = me.offsetTop;//
+				fire(x,y);
+			break;
+		}
+	}
+	//定义发射炮弹的函数
+	function fire(x,y){
+		for(var i=1;i<=10;i++){
+			var pd = document.getElementById('pd'+i);
+			if(pd.style.display=='none'){//只有隐藏的炮弹才能发射
+				pd.style.display='block';
+				// 定位炮弹的发射位置
+				pd.style.left=x+'px';
+				pd.style.top=y+'px';
+				return;
+			}
+		}
+	}
+
+//主线程
+	setInterval(function(){
+		//控制每一个显示的炮弹向上移动
+		for(var i=1;i<=10;i++){
+			var pd = document.getElementById('pd'+i);
+			if(pd.style.display=='block'){//只有显示的炮弹才能移动
+				pd.style.top=pd.offsetTop-10+'px';//当前的向上的距离-10+px
+				//函数检测这个炮弹和敌机碰撞
+				check(pd);
+				//超出屏幕炮弹回收
+				if(pd.offsetTop<10){
+					pd.style.display='none';
+				}
+
+			}
+		}
+		//每一个显示的敌机向下移动
+		for(var i=1;i<=6;i++){
+			var dj = document.getElementById('dj'+i);
+			if(dj.style.display == 'block'){
+				dj.style.top = dj.offsetTop+5+'px';
+				if(dj.offsetTop>400){
+					dj.style.display = 'none';
+					dj.style.top = '0px';
+				}
+			}
+		}
+
+	},20);
+	//检测函数
+	function check(pd){
+		for(var i=1; i<=6; i++){
+			var dj = document.getElementById('dj'+i);
+			if(dj.style.display == 'block'){
+				var xmin = dj.offsetLeft-5;
+				var xmax = dj.offsetLeft+98;
+				var ymin = dj.offsetTop;
+				var ymax = dj.offsetTop+74;
+
+				var pdx = pd.offsetLeft;
+				var pdy = pd.offsetTop;
+
+				var dh = document.getElementById('boom');
+				if(pdx>xmin && pdx<xmax && pdy>ymin && pdy <ymax){
+					dj.style.display = 'none';
+					// var img = document.createElement('img');
+					// img.setAttribute('src', './images/boom.gif');
+					// game.appendChild(img);
+
+					dj.style.top = '0px';
+					dh.style.left = pd.offsetLeft-25+'px';
+					dh.style.top = pd.offsetTop-20+'px';
+					dh.style.display = 'block';
+					pd.style.display = 'none';
+					setTimeout(function(){
+						dh.style.display = 'none';
+					}, 500);
+				}
+			}
+		}
+	}
+
+	//敌机
+	setInterval(function(){
+		//获取一个1-6 的随机数
+		var num = Math.ceil(Math.random()*6);//0-1随机小数
+		var dj = document.getElementById('dj'+num);
+		if(dj.style.display == 'none'){
+			dj.style.display = 'block';
+			dj.style.left = Math.floor(Math.random()*400)+'px';
+		}
+	},1000);
+	</script>
+</body>
+</html>
